@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+const { title = 'Author Name' } = Astro.props;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-ink text-paper font-sans">
+    <nav class="flex gap-6 p-6 border-b border-ash/40">
+      <a href="/" class="hover:text-crimson">Home</a>
+      <a href="/books" class="hover:text-crimson">My Books</a>
+      <a href="/blog" class="hover:text-crimson">Blog</a>
+      <a href="/about" class="hover:text-crimson">About</a>
+    </nav>
+    <main class="p-6"><slot /></main>
+  </body>
+</html>
