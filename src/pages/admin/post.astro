@@ -1,0 +1,77 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Post editor">
+  <div id="app" class="hidden">
+    <form id="post-form" class="admin-wrap" novalidate>
+      <div>
+        <a href="/admin" class="admin-back">← Dashboard</a>
+        <h1 id="heading" class="font-serif text-3xl mt-2">New post</h1>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">Details</h2>
+        <div class="form-group">
+          <label class="label" for="title">Title</label>
+          <input id="title" class="field" placeholder="A title readers will click" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="slug">URL slug</label>
+          <input id="slug" class="field" placeholder="my-post-title" />
+          <p class="hint">Page address: /blog/<span id="slug-hint">…</span></p>
+        </div>
+        <div class="form-group">
+          <label class="label" for="excerpt">Excerpt</label>
+          <textarea id="excerpt" rows="3" class="field" placeholder="One or two sentences shown on the blog list."></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Cover image</h2>
+        <div id="uploader" data-ratio="16/9" data-max-width="28rem"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Content</h2>
+        <div class="tabs" id="tabs">
+          <button type="button" class="tab active" data-tab="write">Write</button>
+          <button type="button" class="tab" data-tab="preview">Preview</button>
+        </div>
+        <div class="editor-split" id="split" data-tab="write">
+          <div class="pane pane-write form-group">
+            <textarea id="content" class="field editor-area" placeholder="Write in Markdown…"></textarea>
+            <p class="hint">Markdown works: ## Heading, **bold**, *italic*, [link](https://…), - list item</p>
+          </div>
+          <div class="pane pane-preview">
+            <div id="preview" class="post-body preview-area"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Publishing</h2>
+        <label class="switch">
+          <input id="published" type="checkbox" />
+          <span class="switch-track"></span>
+          <span>
+            <span id="state-label" class="font-medium block">Draft</span>
+            <span class="hint">Turn on to show this post on your site.</span>
+          </span>
+        </label>
+      </section>
+
+      <div class="action-bar">
+        <div class="action-bar-inner">
+          <div class="flex items-center gap-4 min-w-0">
+            <span id="save-state" class="hint"></span>
+            <a id="live-link" href="#" target="_blank" class="hidden text-crimson text-sm hover:underline">View live →</a>
+          </div>
+          <button id="save" type="submit" class="btn btn-primary">Save post</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <script>
+    import '../../scripts/post-editor.js';
+  </script>
+</AdminLayout>

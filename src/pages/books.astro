@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { supabase } from '../lib/supabase';
+
+const { data: books, error } = await supabase
+  .from('books')
+  .select('*')
+  .order('sort_order');
+---
+<Layout title="My Books">
+  <h1 class="font-serif text-4xl sm:text-5xl mb-8 sm:mb-10">My Books</h1>
+  {error && <p class="text-crimson">Could not load books.</p>}
+  {!error && books?.length === 0 && <p class="text-ash">No books yet.</p>}
+
+  <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
+    {books?.map((book) => (
+      <article class="flex flex-col sm:flex-row gap-5 sm:gap-6">
+        {book.cover_image ? (
+          <img src={book.cover_image} alt={book.title} loading="lazy"
+               class="w-40 sm:w-32 aspect-2/3 object-cover shrink-0" />
+        ) : (
+          <div class="w-40 sm:w-32 aspect-2/3 bg-ash/20 shrink-0"></div>
+        )}
+        <div class="min-w-0">
+          <h2 class="font-serif text-2xl wrap-break-words">{book.title}</h2>
+          {book.published_year && <p class="text-ash text-sm mt-1">{book.published_year}</p>}
+          <p class="text-paper/80 mt-3">{book.blurb}</p>
+          <div class="flex flex-wrap gap-3 mt-4">
+            {book.buy_links?.map((link: { label: string; url: string }) => (
+              <a href={link.url} target="_blank" rel="noopener"
+                 class="border border-crimson text-crimson px-4 py-2.5 text-sm hover:bg-crimson hover:text-paper transition">
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</Layout>

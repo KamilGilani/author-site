@@ -1,0 +1,33 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Dashboard">
+  <div id="app" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <header class="flex items-center justify-between mb-10">
+      <h1 class="font-serif text-3xl">Dashboard</h1>
+      <div class="flex gap-5 text-sm">
+        <a href="/" target="_blank" class="text-ash hover:text-crimson">View site</a>
+        <button id="logout" class="text-ash hover:text-crimson">Log out</button>
+      </div>
+    </header>
+
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif text-2xl">Posts</h2>
+        <a href="/admin/post" class="bg-crimson px-4 py-2 text-sm hover:opacity-90 transition">New post</a>
+      </div>
+      <ul id="posts" class="divide-y divide-ash/30 border-y border-ash/30"></ul>
+    </section>
+
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif text-2xl">Books</h2>
+        <a href="/admin/book" class="bg-crimson px-4 py-2 text-sm hover:opacity-90 transition">New book</a>
+      </div>
+      <ul id="books" class="divide-y divide-ash/30 border-y border-ash/30"></ul>
+    </section>
+  </div>
+  <script>
+    import '../../scripts/dashboard.js';
+  </script>
+</AdminLayout>

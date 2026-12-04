@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { supabase } from '../../lib/supabase';
+
+const { data: posts, error } = await supabase
+  .from('posts')
+  .select('title, slug, excerpt, published_at')
+  .eq('published', true)
+  .order('published_at', { ascending: false });
+---
+<Layout title="Blog">
+  <h1 class="font-serif text-5xl mb-10">Blog</h1>
+  {error && <p class="text-crimson">Could not load posts.</p>}
+  {!error && posts?.length === 0 && <p class="text-ash">No posts yet.</p>}
+  <div class="space-y-10">
+    {posts?.map((post) => (
+      <article class="border-b border-ash/40 pb-8">
+        <p class="text-ash text-sm">
+          {new Date(post.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+        </p>
+        <h2 class="font-serif text-3xl mt-1">
+          <a href={`/blog/${post.slug}`} class="hover:text-crimson">{post.title}</a>
+        </h2>
+        <p class="text-paper/80 mt-3">{post.excerpt}</p>
+        <a href={`/blog/${post.slug}`} class="inline-block mt-3 text-crimson hover:underline">Read more</a>
+      </article>
+    ))}
+  </div>
+</Layout>

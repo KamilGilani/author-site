@@ -1,23 +1,72 @@
 ---
 import '../styles/global.css';
 const { title = 'Author Name' } = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/books', label: 'My Books' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/about', label: 'About' },
+];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-ink text-paper font-sans">
-    <nav class="flex gap-6 p-6 border-b border-ash/40">
-      <a href="/" class="hover:text-crimson">Home</a>
-      <a href="/books" class="hover:text-crimson">My Books</a>
-      <a href="/blog" class="hover:text-crimson">Blog</a>
-      <a href="/about" class="hover:text-crimson">About</a>
-    </nav>
-    <main class="p-6"><slot /></main>
+  <body class="bg-ink text-paper font-sans antialiased min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-ink/95 backdrop-blur border-b border-ash/40">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <a href="/" class="font-serif text-xl sm:text-2xl">Kamil Gilani</a>
+
+        <nav class="hidden md:flex gap-8">
+          {links.map((l) => (
+            <a href={l.href}
+               class={`hover:text-crimson transition ${isActive(l.href) ? 'text-crimson' : ''}`}>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+
+        <button id="menu-btn" class="md:hidden p-2 -mr-2" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="mobile-menu" class="hidden md:hidden border-t border-ash/40 px-4 pb-3">
+        {links.map((l) => (
+          <a href={l.href}
+             class={`block py-3 border-b border-ash/20 last:border-0 ${isActive(l.href) ? 'text-crimson' : ''}`}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <slot />
+    </main>
+
+    <footer class="border-t border-ash/40 text-ash text-sm">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+        © {new Date().getFullYear()} Author Name
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      btn?.addEventListener('click', () => {
+        const isHidden = menu?.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isHidden));
+      });
+    </script>
   </body>
 </html>

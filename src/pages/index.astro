@@ -1,7 +1,85 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { supabase } from '../lib/supabase';
+
+const { data: book } = await supabase
+  .from('books')
+  .select('*')
+  .order('sort_order')
+  .limit(1)
+  .maybeSingle();
+
+const { data: posts } = await supabase
+  .from('posts')
+  .select('title, slug, excerpt, published_at')
+  .eq('published', true)
+  .order('published_at', { ascending: false })
+  .limit(3);
+
+const formatDate = (d: string) =>
+  new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 <Layout title="Home">
-  <h1 class="font-serif text-5xl">Welcome</h1>
-  <p class="text-ash mt-4">Author website coming soon.</p>
+  <!-- Hero -->
+  <section class="py-8 sm:py-16 max-w-2xl">
+    <p class="text-crimson uppercase tracking-widest text-sm">Author</p>
+    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight mt-3">Kamil Gilani</h1>
+    <p class="text-paper/80 mt-5 text-base sm:text-lg leading-7">
+      A one or two line tagline about the kind of stories you write.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3 mt-8">
+      <a href="/books" class="text-center bg-crimson px-6 py-3 hover:opacity-90 transition">My Books</a>
+      <a href="/blog" class="text-center border border-ash px-6 py-3 hover:border-crimson hover:text-crimson transition">Read the Blog</a>
+    </div>
+  </section>
+
+  <!-- Featured book -->
+  {book && (
+    <section class="py-10 sm:py-14 border-t border-ash/40">
+      <h2 class="font-serif text-2xl sm:text-3xl mb-8">Featured Book</h2>
+      <div class="flex flex-col sm:flex-row gap-6 sm:gap-10">
+        {book.cover_image ? (
+          <img src={book.cover_image} alt={book.title} loading="lazy"
+               class="w-44 aspect-[2/3] object-cover shrink-0" />
+        ) : (
+          <div class="w-44 aspect-[2/3] bg-ash/20 shrink-0"></div>
+        )}
+        <div class="min-w-0 max-w-xl">
+          <h3 class="font-serif text-3xl break-words">{book.title}</h3>
+          {book.published_year && <p class="text-ash text-sm mt-1">{book.published_year}</p>}
+          <p class="text-paper/80 mt-4 leading-7">{book.blurb}</p>
+          <div class="flex flex-wrap gap-3 mt-6">
+            {book.buy_links?.map((link: { label: string; url: string }) => (
+              <a href={link.url} target="_blank" rel="noopener"
+                 class="border border-crimson text-crimson px-4 py-2.5 text-sm hover:bg-crimson hover:text-paper transition">
+                {link.label}
+              </a>
+            ))}
+            <a href="/books" class="px-4 py-2.5 text-sm text-ash hover:text-crimson transition">All books →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Latest posts -->
+  {posts && posts.length > 0 && (
+    <section class="py-10 sm:py-14 border-t border-ash/40">
+      <div class="flex items-baseline justify-between mb-8">
+        <h2 class="font-serif text-2xl sm:text-3xl">Latest from the Blog</h2>
+        <a href="/blog" class="text-crimson hover:underline text-sm">View all →</a>
+      </div>
+      <div class="grid gap-8 md:grid-cols-3">
+        {posts.map((post) => (
+          <article>
+            <p class="text-ash text-sm">{formatDate(post.published_at)}</p>
+            <h3 class="font-serif text-xl mt-1 break-words">
+              <a href={`/blog/${post.slug}`} class="hover:text-crimson transition">{post.title}</a>
+            </h3>
+            <p class="text-paper/80 mt-2 text-sm leading-6">{post.excerpt}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 </Layout>
