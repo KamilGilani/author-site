@@ -1,0 +1,48 @@
+---
+---
+<section class="newsletter reveal" id="newsletter">
+  <div>
+    <p class="eyebrow">Stay in the loop</p>
+    <h2 class="font-serif text-2xl sm:text-3xl mt-2">News on new books and posts</h2>
+    <p class="text-paper/70 mt-3 text-sm sm:text-base">
+      No spam, only an email when something new comes out. Unsubscribe any time.
+    </p>
+  </div>
+  <form id="newsletter-form" class="newsletter-form" novalidate>
+    <label for="nl-email" class="sr-only">Email address</label>
+    <div class="row">
+      <input id="nl-email" type="email" required autocomplete="email" placeholder="you@example.com" class="field" />
+      <input id="nl-company" type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+      <button type="submit" class="btn btn-primary btn-glow">Subscribe</button>
+    </div>
+    <p id="nl-msg" class="text-sm text-ash min-h-[1.25rem]" role="status"></p>
+  </form>
+</section>
+
+<script>
+  import { supabase } from '../lib/supabase-browser.js';
+
+  const form = document.getElementById('newsletter-form');
+  const msg = document.getElementById('nl-msg');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!msg) return;
+    const emailEl = document.getElementById('nl-email') as HTMLInputElement;
+    const honeypot = document.getElementById('nl-company') as HTMLInputElement;
+    const email = emailEl.value.trim().toLowerCase();
+
+    const show = (text: string, ok = false) => {
+      msg.textContent = text;
+      msg.className = `text-sm min-h-[1.25rem] ${ok ? 'text-paper' : 'text-crimson'}`;
+    };
+
+    if (!/^\S+@\S+\.\S+$/.test(email)) return show('Please enter a valid email address.');
+    if (honeypot.value) return show('Thanks! You are on the list.', true);
+
+    const { error } = await supabase.from('subscribers').insert({ email });
+    if (error && error.code !== '23505') return show('Something went wrong. Please try again.');
+    emailEl.value = '';
+    show(error ? 'You are already subscribed.' : 'Thanks! You are on the list.', true);
+  });
+</script>

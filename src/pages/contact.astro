@@ -1,0 +1,60 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+import { site } from '../lib/site.js';
+const [emailUser, emailDomain] = site.email.split('@');
+---
+<Layout title="Contact" description="Get in touch with Kamil Gilani.">
+  <div class="max-w-2xl">
+    <p class="eyebrow reveal">Contact</p>
+    <h1 class="font-serif text-4xl sm:text-5xl mt-2 mb-4 reveal">Get in touch</h1>
+    <p class="text-paper/80 mb-8 reveal">
+      Questions, collaborations, or just want to say hello? Send a message and I will reply as soon as I can.
+    </p>
+
+    <form
+      name="contact"
+      method="POST"
+      action="/contact/success"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      class="card reveal"
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="hp"><label>Do not fill this out: <input name="bot-field" /></label></p>
+
+      <div class="field-row two">
+        <div class="form-group">
+          <label class="label" for="name">Name</label>
+          <input id="name" name="name" class="field" required autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="email">Email</label>
+          <input id="email" name="email" type="email" class="field" required autocomplete="email" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="label" for="message">Message</label>
+        <textarea id="message" name="message" rows="6" class="field" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-glow self-start">Send message</button>
+    </form>
+
+    <p class="mt-8 text-ash text-sm reveal">
+      Prefer email?
+      <a id="email-link" href="/contact" data-u={emailUser} data-d={emailDomain} class="text-crimson hover:underline">
+        Show email address
+      </a>
+    </p>
+  </div>
+
+  <script>
+    const el = document.getElementById('email-link');
+    el?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const address = `${el.dataset.u}@${el.dataset.d}`;
+      el.textContent = address;
+      window.location.href = `mailto:${address}`;
+    });
+  </script>
+</Layout>

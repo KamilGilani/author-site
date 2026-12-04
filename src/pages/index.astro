@@ -1,6 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Newsletter from '../components/Newsletter.astro';
 import { supabase } from '../lib/supabase';
+import { site } from '../lib/site.js';
+
+type Post = {
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image: string | null;
+  published_at: string;
+};
+type BuyLink = { label: string; url: string };
 
 const { data: book } = await supabase
   .from('books')
@@ -11,7 +23,7 @@ const { data: book } = await supabase
 
 const { data: posts } = await supabase
   .from('posts')
-  .select('title, slug, excerpt, published_at')
+  .select('title, slug, excerpt, cover_image, published_at')
   .eq('published', true)
   .order('published_at', { ascending: false })
   .limit(3);
@@ -19,38 +31,56 @@ const { data: posts } = await supabase
 const formatDate = (d: string) =>
   new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
-<Layout title="Home">
+<Layout title={site.name} description={site.description}>
   <!-- Hero -->
-  <section class="py-8 sm:py-16 max-w-2xl">
-    <p class="text-crimson uppercase tracking-widest text-sm">Author</p>
-    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight mt-3">Kamil Gilani</h1>
-    <p class="text-paper/80 mt-5 text-base sm:text-lg leading-7">
-      A one or two line tagline about the kind of stories you write.
-    </p>
-    <div class="flex flex-col sm:flex-row gap-3 mt-8">
-      <a href="/books" class="text-center bg-crimson px-6 py-3 hover:opacity-90 transition">My Books</a>
-      <a href="/blog" class="text-center border border-ash px-6 py-3 hover:border-crimson hover:text-crimson transition">Read the Blog</a>
+  <section class="grid gap-12 md:grid-cols-[1.2fr_1fr] items-center py-4 sm:py-10">
+    <div>
+      <p class="eyebrow reveal">Science fiction author</p>
+      <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl leading-[1.05] mt-3 reveal" style="--d:80ms">
+        {site.name}
+      </h1>
+      <p class="text-paper/80 mt-6 text-base sm:text-lg leading-8 max-w-xl reveal" style="--d:160ms" set:html={site.shortBio} />
+      <div class="flex flex-col sm:flex-row gap-3 mt-8 reveal" style="--d:240ms">
+        <a href="/books" class="btn btn-primary btn-glow">My Books</a>
+        <a href="/blog" class="btn btn-ghost">Read the Blog</a>
+      </div>
+      <div class="flex gap-3 mt-8 reveal" style="--d:320ms">
+        {site.socials.map((s) => (
+          <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} class="social-link">
+            <Icon name={s.icon} />
+          </a>
+        ))}
+        <a href="/contact" aria-label="Contact" class="social-link"><Icon name="mail" /></a>
+      </div>
+    </div>
+    <div class="reveal" style="--d:200ms">
+      <div class="photo-frame mx-auto max-w-[17rem] md:max-w-none">
+        <img src={site.photo} alt={`Portrait of ${site.name}`} width="819" height="1024"
+             class="w-full aspect-[4/5] object-cover object-top" />
+      </div>
     </div>
   </section>
 
   <!-- Featured book -->
   {book && (
-    <section class="py-10 sm:py-14 border-t border-ash/40">
-      <h2 class="font-serif text-2xl sm:text-3xl mb-8">Featured Book</h2>
-      <div class="flex flex-col sm:flex-row gap-6 sm:gap-10">
-        {book.cover_image ? (
-          <img src={book.cover_image} alt={book.title} loading="lazy"
-               class="w-44 aspect-[2/3] object-cover shrink-0" />
-        ) : (
-          <div class="w-44 aspect-[2/3] bg-ash/20 shrink-0"></div>
-        )}
-        <div class="min-w-0 max-w-xl">
-          <h3 class="font-serif text-3xl break-words">{book.title}</h3>
-          {book.published_year && <p class="text-ash text-sm mt-1">{book.published_year}</p>}
+    <section class="py-12 sm:py-16 border-t border-ash/40 mt-10">
+      <p class="eyebrow reveal">Featured book</p>
+      <div class="flex flex-col sm:flex-row gap-8 sm:gap-12 mt-6">
+        <div class="reveal shrink-0">
+          {book.cover_image ? (
+            <img src={book.cover_image} alt={book.title} loading="lazy"
+                 class="cover-tilt w-44 aspect-[2/3] object-cover" />
+          ) : (
+            <div class="w-44 aspect-[2/3] bg-ash/20"></div>
+          )}
+        </div>
+        <div class="min-w-0 max-w-xl reveal" style="--d:120ms">
+          <h2 class="font-serif text-3xl sm:text-4xl break-words">{book.title}</h2>
+          {book.published_year && <p class="text-ash text-sm mt-2">{book.published_year}</p>}
           <p class="text-paper/80 mt-4 leading-7">{book.blurb}</p>
           <div class="flex flex-wrap gap-3 mt-6">
-            {book.buy_links?.map((link: { label: string; url: string }) => (
-              <a href={link.url} target="_blank" rel="noopener"
+            {book.buy_links?.map((link: BuyLink) => (
+              <a href={link.url} target="_blank" rel="noopener noreferrer"
                  class="border border-crimson text-crimson px-4 py-2.5 text-sm hover:bg-crimson hover:text-paper transition">
                 {link.label}
               </a>
@@ -64,22 +94,33 @@ const formatDate = (d: string) =>
 
   <!-- Latest posts -->
   {posts && posts.length > 0 && (
-    <section class="py-10 sm:py-14 border-t border-ash/40">
-      <div class="flex items-baseline justify-between mb-8">
-        <h2 class="font-serif text-2xl sm:text-3xl">Latest from the Blog</h2>
+    <section class="py-12 sm:py-16 border-t border-ash/40">
+      <div class="flex items-baseline justify-between mb-8 reveal">
+        <div>
+          <p class="eyebrow">From the blog</p>
+          <h2 class="font-serif text-2xl sm:text-3xl mt-2">Latest posts</h2>
+        </div>
         <a href="/blog" class="text-crimson hover:underline text-sm">View all →</a>
       </div>
       <div class="grid gap-8 md:grid-cols-3">
-        {posts.map((post) => (
-          <article>
-            <p class="text-ash text-sm">{formatDate(post.published_at)}</p>
-            <h3 class="font-serif text-xl mt-1 break-words">
-              <a href={`/blog/${post.slug}`} class="hover:text-crimson transition">{post.title}</a>
-            </h3>
-            <p class="text-paper/80 mt-2 text-sm leading-6">{post.excerpt}</p>
+        {posts.map((post: Post, i: number) => (
+          <article class="reveal" style={`--d:${i * 90}ms`}>
+            <a href={`/blog/${post.slug}`} class="group block">
+              {post.cover_image && (
+                <div class="overflow-hidden mb-4">
+                  <img src={post.cover_image} alt={post.title} loading="lazy"
+                       class="w-full aspect-[16/9] object-cover transition duration-500 group-hover:scale-105" />
+                </div>
+              )}
+              <p class="text-ash text-sm">{formatDate(post.published_at)}</p>
+              <h3 class="font-serif text-xl mt-1 break-words group-hover:text-crimson transition">{post.title}</h3>
+              <p class="text-paper/70 mt-2 text-sm leading-6">{post.excerpt}</p>
+            </a>
           </article>
         ))}
       </div>
     </section>
   )}
+
+  <Newsletter />
 </Layout>

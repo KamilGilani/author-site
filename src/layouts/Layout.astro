@@ -1,12 +1,26 @@
 ---
 import '../styles/global.css';
-const { title = 'Author Name' } = Astro.props;
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site.js';
+
+const {
+  title = site.name,
+  description = site.description,
+  image = site.photo,
+  type = 'website',
+} = Astro.props;
+
 const path = Astro.url.pathname;
+const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
+const canonical = new URL(path, site.url).href;
+const ogImage = new URL(image, site.url).href;
+
 const links = [
   { href: '/', label: 'Home' },
   { href: '/books', label: 'My Books' },
   { href: '/blog', label: 'Blog' },
   { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
@@ -14,20 +28,33 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-ink text-paper font-sans antialiased min-h-screen flex flex-col">
+  <body class="site-bg bg-ink text-paper font-sans antialiased min-h-screen flex flex-col">
     <header class="sticky top-0 z-50 bg-ink/95 backdrop-blur border-b border-ash/40">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a href="/" class="font-serif text-xl sm:text-2xl">Kamil Gilani</a>
+        <a href="/" class="font-serif text-xl sm:text-2xl">{site.name}</a>
 
         <nav class="hidden md:flex gap-8">
           {links.map((l) => (
-            <a href={l.href}
-               class={`hover:text-crimson transition ${isActive(l.href) ? 'text-crimson' : ''}`}>
+            <a href={l.href} class={`nav-link ${isActive(l.href) ? 'active text-crimson' : 'hover:text-crimson'}`}>
               {l.label}
             </a>
           ))}
@@ -42,8 +69,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
       <nav id="mobile-menu" class="hidden md:hidden border-t border-ash/40 px-4 pb-3">
         {links.map((l) => (
-          <a href={l.href}
-             class={`block py-3 border-b border-ash/20 last:border-0 ${isActive(l.href) ? 'text-crimson' : ''}`}>
+          <a href={l.href} class={`block py-3 border-b border-ash/20 last:border-0 ${isActive(l.href) ? 'text-crimson' : ''}`}>
             {l.label}
           </a>
         ))}
@@ -54,19 +80,55 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <slot />
     </main>
 
-    <footer class="border-t border-ash/40 text-ash text-sm">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-        © {new Date().getFullYear()} Author Name
+    <footer class="border-t border-ash/40 mt-8">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between">
+        <div>
+          <p class="font-serif text-lg">{site.name}</p>
+          <p class="text-ash text-sm mt-1">{site.role}</p>
+        </div>
+        <div class="flex gap-3">
+          {site.socials.map((s) => (
+            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} class="social-link">
+              <Icon name={s.icon} />
+            </a>
+          ))}
+          <a href="/contact" aria-label="Contact" class="social-link"><Icon name="mail" /></a>
+        </div>
+      </div>
+      <div class="border-t border-ash/20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-ash text-xs">
+          © {new Date().getFullYear()} {site.name}. All rights reserved.
+        </div>
       </div>
     </footer>
 
     <script>
       const btn = document.getElementById('menu-btn');
       const menu = document.getElementById('mobile-menu');
-      btn?.addEventListener('click', () => {
-        const isHidden = menu?.classList.toggle('hidden');
-        btn.setAttribute('aria-expanded', String(!isHidden));
-      });
+      if (btn && menu) {
+        btn.addEventListener('click', () => {
+          const isHidden = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+      }
+
+      const items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('visible'));
+      }
     </script>
   </body>
 </html>
