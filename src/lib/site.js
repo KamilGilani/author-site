@@ -3,7 +3,7 @@ export const site = {
   // Change this to your real Netlify address (no trailing slash). It is used for share previews.
   url: 'https://kamilgilani.netlify.app',
   googleVerification: 'I8MKhN5nGLUSumAk56NEiXNLlu5L0XJ37OyQlyMeWOE',  // the code from Google Search Console
-  gaId: '',                // your Google Analytics ID, like G-XXXXXXXXXX
+  gaId: 'G-E8N9TVMH4Z',                // your Google Analytics ID, like G-XXXXXXXXXX
   role: 'Science fiction author · Computer Engineering student',
     tagline: 'Where logic meets imagination.',
   book: { title: '3075: The Secrets of Midgard', publisher: 'Tridev Publishers', year: 2025 },
