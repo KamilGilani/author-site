@@ -12,14 +12,14 @@ const { data: books, error } = await supabase
   {error && <p class="text-crimson">Could not load books.</p>}
   {!error && books?.length === 0 && <p class="text-ash">No books yet.</p>}
 
-  <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
+  <div class:list={['grid gap-10 lg:gap-12', (books?.length ?? 0) > 1 ? 'lg:grid-cols-2' : 'max-w-3xl']}>
     {books?.map((book) => (
       <article class="reveal flex flex-col sm:flex-row gap-5 sm:gap-6">
         {book.cover_image ? (
           <img src={book.cover_image} alt={book.title} loading="lazy"
-               class="cover-tilt w-40 sm:w-32 aspect-2/3 object-cover shrink-0" />
+               class="cover-tilt w-40 aspect-[2/3] object-cover shrink-0 self-start" />
         ) : (
-          <div class="w-40 sm:w-32 aspect-2/3 bg-ash/20 shrink-0"></div>
+          <div class="w-40 aspect-[2/3] bg-ash/20 shrink-0 self-start"></div>
         )}
         <div class="min-w-0">
           <h2 class="font-serif text-2xl wrap-break-words">{book.title}</h2>

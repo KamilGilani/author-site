@@ -1,2 +1,5 @@
 User-agent: *
 Disallow: /admin
+Disallow: /__forms.html
+
+Sitemap: https://kamilgilani.netlify.app/sitemap.xml

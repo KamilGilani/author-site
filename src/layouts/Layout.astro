@@ -8,16 +8,40 @@ const {
   description = site.description,
   image = site.photo,
   type = 'website',
+  jsonLd = null,
+  noindex = false,
 } = Astro.props;
 
 const path = Astro.url.pathname;
 const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
 const canonical = new URL(path, site.url).href;
 const ogImage = new URL(image, site.url).href;
+const baseGraph = [
+  {
+    '@type': 'WebSite',
+    '@id': `${site.url}/#website`,
+    url: site.url,
+    name: site.name,
+    description: site.description,
+    inLanguage: 'en',
+  },
+  {
+    '@type': 'Person',
+    '@id': `${site.url}/#author`,
+    name: site.name,
+    url: site.url,
+    image: new URL(site.photo, site.url).href,
+    jobTitle: 'Author',
+    description: site.role,
+    sameAs: site.socials.map((s) => s.href),
+  },
+];
+const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...baseGraph, ...extra] }).replace(/</g, '\\u003c');
 
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/books', label: 'My Books' },
+  { href: '/books', label: 'Books' },
   { href: '/blog', label: 'Blog' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
@@ -33,31 +57,48 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0a0a0a" />
+    
+        {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
+    <script is:inline type="application/ld+json" set:html={graph} />
+    {site.gaId && (
+      <Fragment>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaId}`}></script>
+        <script is:inline define:vars={{ gaId: site.gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </Fragment>
+    )}
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   </head>
-  <body class="site-bg bg-ink text-paper font-sans antialiased min-h-screen flex flex-col">
-    <header class="sticky top-0 z-50 bg-ink/95 backdrop-blur border-b border-ash/40">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a href="/" class="font-serif text-xl sm:text-2xl">{site.name}</a>
+  <body class="site-bg bg-ink text-paper font-sans antialiased min-h-dvh flex flex-col">
+    <header class="site-header">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+        <a href="/" class="font-serif text-xl sm:text-2xl tracking-tight">{site.name}</a>
 
-        <nav class="hidden md:flex gap-8">
-          {links.map((l) => (
+        <nav class="hidden md:flex items-center gap-9">
+          {links.filter((l) => l.href !== '/contact').map((l) => (
             <a href={l.href} class={`nav-link ${isActive(l.href) ? 'active text-crimson' : 'hover:text-crimson'}`}>
               {l.label}
             </a>
           ))}
+          <a href="/contact" class={`nav-cta ${isActive('/contact') ? 'active' : ''}`}>Contact</a>
         </nav>
 
         <button id="menu-btn" class="md:hidden p-2 -mr-2" aria-label="Toggle menu" aria-expanded="false">
@@ -67,47 +108,55 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         </button>
       </div>
 
-      <nav id="mobile-menu" class="hidden md:hidden border-t border-ash/40 px-4 pb-3">
+      <nav id="mobile-menu" class="hidden md:hidden px-4 pb-4">
         {links.map((l) => (
-          <a href={l.href} class={`block py-3 border-b border-ash/20 last:border-0 ${isActive(l.href) ? 'text-crimson' : ''}`}>
+          <a href={l.href}
+             class={`block py-3.5 border-b border-ash/20 last:border-0 uppercase tracking-[0.14em] text-sm ${isActive(l.href) ? 'text-crimson' : ''}`}>
             {l.label}
           </a>
         ))}
       </nav>
     </header>
 
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12 sm:pt-10 sm:pb-16">
       <slot />
     </main>
 
     <footer class="border-t border-ash/40 mt-8">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between">
         <div>
           <p class="font-serif text-lg">{site.name}</p>
           <p class="text-ash text-sm mt-1">{site.role}</p>
         </div>
         <div class="flex gap-3">
           {site.socials.map((s) => (
-            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} class="social-link">
+            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} class="social-link">
               <Icon name={s.icon} />
             </a>
           ))}
-          <a href="/contact" aria-label="Contact" class="social-link"><Icon name="mail" /></a>
+          <a href="/contact" aria-label="Contact" title="Contact" class="social-link"><Icon name="mail" /></a>
         </div>
       </div>
       <div class="border-t border-ash/20">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-ash text-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-ash text-xs">
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </div>
       </div>
     </footer>
 
     <script>
+      const header = document.querySelector('.site-header');
       const btn = document.getElementById('menu-btn');
       const menu = document.getElementById('mobile-menu');
+
+      const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 12);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
       if (btn && menu) {
         btn.addEventListener('click', () => {
           const isHidden = menu.classList.toggle('hidden');
+          header?.classList.toggle('menu-open', !isHidden);
           btn.setAttribute('aria-expanded', String(!isHidden));
         });
       }

@@ -23,12 +23,22 @@ const minutes = Math.max(1, Math.round(words / 200));
 const date = new Date(post.published_at).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric',
 });
+const postLd = {
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.excerpt ?? undefined,
+  image: post.cover_image ?? undefined,
+  datePublished: post.published_at,
+  author: { '@id': `${site.url}/#author` },
+  mainEntityOfPage: `${site.url}/blog/${post.slug}`,
+};
 ---
 <Layout
   title={post.title}
   description={post.excerpt || site.description}
   image={post.cover_image || site.photo}
   type="article"
+  jsonLd={postLd}
 >
   <div id="progress" class="progress" aria-hidden="true"></div>
 

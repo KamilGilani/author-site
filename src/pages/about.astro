@@ -1,16 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import AuthorPhoto from '../components/AuthorPhoto.astro';
 import { site } from '../lib/site.js';
 ---
 <Layout title="About" description={site.description} image={site.photo}>
-  <div class="grid gap-12 md:grid-cols-[1fr_1.5fr] items-start">
-    <div class="reveal md:sticky md:top-24">
-      <div class="photo-frame mx-auto max-w-[17rem] md:max-w-none">
-        <img src={site.photo} alt={`Portrait of ${site.name}`} width="819" height="1024"
-             class="w-full aspect-[4/5] object-cover object-top" />
-      </div>
-      <div class="flex gap-3 mt-8 justify-center md:justify-start">
+  <div class="grid gap-10 md:gap-12 md:grid-cols-[1fr_1.5fr] items-start">
+    <div class="md:sticky md:top-24">
+      <AuthorPhoto class="w-56 sm:w-64 md:w-full max-w-sm" />
+      <div class="flex gap-3 mt-8">
         {site.socials.map((s) => (
           <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} class="social-link">
             <Icon name={s.icon} />
@@ -22,9 +20,9 @@ import { site } from '../lib/site.js';
 
     <div>
       <p class="eyebrow reveal">About</p>
-      <h1 class="font-serif text-4xl sm:text-5xl mt-2 mb-8 reveal" style="--d:80ms">{site.name}</h1>
+      <h1 class="font-serif text-4xl sm:text-5xl mt-2 mb-6 sm:mb-8 reveal" style="--d:80ms">{site.name}</h1>
 
-      <div class="space-y-5 text-paper/80 leading-8 text-base sm:text-lg">
+      <div class="space-y-5 text-paper/80 leading-7 sm:leading-8 text-base sm:text-lg">
         {site.bio.map((p, i) => (
           <p class="reveal" style={`--d:${120 + i * 80}ms`} set:html={p} />
         ))}
@@ -37,7 +35,7 @@ import { site } from '../lib/site.js';
         </div>
         <div class="bg-ink p-4">
           <dt class="label">Publisher</dt>
-          <dd class="mt-1 font-serif">Tridev Publishers, 2024</dd>
+          <dd class="mt-1 font-serif">Tridev Publishers, 2025</dd>
         </div>
         <div class="bg-ink p-4">
           <dt class="label">Studying</dt>

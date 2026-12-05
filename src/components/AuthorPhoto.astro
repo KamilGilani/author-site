@@ -1,0 +1,57 @@
+---
+import { site } from '../lib/site.js';
+const { class: className = '' } = Astro.props;
+---
+<div class={`author-photo ${className}`}>
+  <div class="ap-inner">
+    <div class="ap-media">
+      <img src={site.photo} alt={`Portrait of ${site.name}`} width="819" height="1024" class="ap-img" />
+      <span class="ap-scan" aria-hidden="true"></span>
+      <span class="ap-glow" aria-hidden="true"></span>
+    </div>
+    <span class="ap-corner tl" aria-hidden="true"></span>
+    <span class="ap-corner tr" aria-hidden="true"></span>
+    <span class="ap-corner bl" aria-hidden="true"></span>
+    <span class="ap-corner br" aria-hidden="true"></span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.author-photo').forEach((el) => {
+    const inner = el.querySelector<HTMLElement>('.ap-inner');
+    const reveal = () => el.classList.add('in');
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            reveal();
+            io.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      io.observe(el);
+    } else {
+      reveal();
+    }
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!inner || !canHover || reduce) return;
+
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      inner.style.transform = `rotateY(${(x - 0.5) * 12}deg) rotateX(${(0.5 - y) * 10}deg)`;
+      el.style.setProperty('--mx', `${x * 100}%`);
+      el.style.setProperty('--my', `${y * 100}%`);
+      el.classList.add('tilting');
+    });
+    el.addEventListener('pointerleave', () => {
+      inner.style.transform = '';
+      el.classList.remove('tilting');
+    });
+  });
+</script>

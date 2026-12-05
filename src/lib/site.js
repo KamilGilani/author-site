@@ -2,7 +2,11 @@ export const site = {
   name: 'Kamil Gilani',
   // Change this to your real Netlify address (no trailing slash). It is used for share previews.
   url: 'https://kamilgilani.netlify.app',
+  googleVerification: 'fxNmJ9GKwm7VwQAaXszsiETACarh6FV2B_8MITjOk90',  // the code from Google Search Console
+  gaId: '',                // your Google Analytics ID, like G-XXXXXXXXXX
   role: 'Science fiction author · Computer Engineering student',
+    tagline: 'Where logic meets imagination.',
+  book: { title: '3075: The Secrets of Midgard', publisher: 'Tridev Publishers', year: 2025 },
   description:
     'Kamil Gilani is a science fiction author and Computer Engineering student, and the author of 3075: The Secrets of Midgard.',
   photo: '/images/kamil.webp',
@@ -16,9 +20,9 @@ export const site = {
     },
   ],
   shortBio:
-    'Kamil Gilani is a Computer Engineering student who writes science fiction. His debut novel, <em>3075: The Secrets of Midgard</em> (Tridev Publishers, 2024), blends futuristic intrigue with timeless human questions.',
+    'Kamil Gilani is a Computer Engineering student who writes science fiction. His debut novel, <em>3075: The Secrets of Midgard</em> (Tridev Publishers, 2025), blends futuristic intrigue with timeless human questions.',
   bio: [
     'Kamil Gilani is a Computer Engineering student who writes science fiction. He works where logic meets imagination, and the psychological depth of writers like Fyodor Dostoevsky shapes the thoughtful intensity of his storytelling.',
-    'His debut novel, <em>3075: The Secrets of Midgard</em> (Tridev Publishers, 2024), blends futuristic intrigue with timeless human questions. He is currently working on his next project.',
+    'His debut novel, <em>3075: The Secrets of Midgard</em> (Tridev Publishers, 2025), blends futuristic intrigue with timeless human questions. He is currently working on his next project.',
   ],
 };
