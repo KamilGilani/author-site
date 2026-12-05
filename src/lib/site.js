@@ -2,7 +2,7 @@ export const site = {
   name: 'Kamil Gilani',
   // Change this to your real Netlify address (no trailing slash). It is used for share previews.
   url: 'https://kamilgilani.netlify.app',
-  googleVerification: 'fxNmJ9GKwm7VwQAaXszsiETACarh6FV2B_8MITjOk90',  // the code from Google Search Console
+  googleVerification: 'I8MKhN5nGLUSumAk56NEiXNLlu5L0XJ37OyQlyMeWOE',  // the code from Google Search Console
   gaId: '',                // your Google Analytics ID, like G-XXXXXXXXXX
   role: 'Science fiction author · Computer Engineering student',
     tagline: 'Where logic meets imagination.',
