@@ -12,14 +12,7 @@ const [emailUser, emailDomain] = site.email.split('@');
       Questions, collaborations, or just want to say hello? Send a message and I will reply as soon as I can.
     </p>
 
-    <form
-      name="contact"
-      method="POST"
-      action="/contact/success"
-      data-netlify="true"
-      netlify-honeypot="bot-field"
-      class="card reveal"
-    >
+    <form id="contact-form" name="contact" method="POST" class="card reveal">
       <input type="hidden" name="form-name" value="contact" />
       <p class="hp"><label>Do not fill this out: <input name="bot-field" /></label></p>
 
@@ -37,7 +30,10 @@ const [emailUser, emailDomain] = site.email.split('@');
         <label class="label" for="message">Message</label>
         <textarea id="message" name="message" rows="6" class="field" required></textarea>
       </div>
-      <button type="submit" class="btn btn-primary btn-glow self-start">Send message</button>
+      <div class="flex flex-wrap items-center gap-4">
+        <button id="contact-submit" type="submit" class="btn btn-primary btn-glow">Send message</button>
+        <p id="contact-msg" class="text-sm" role="status"></p>
+      </div>
     </form>
 
     <p class="mt-8 text-ash text-sm reveal">
@@ -49,6 +45,37 @@ const [emailUser, emailDomain] = site.email.split('@');
   </div>
 
   <script>
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const msg = document.getElementById('contact-msg');
+    const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
+
+    if (form && msg && submit) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+        msg.textContent = '';
+        try {
+          const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+          const res = await fetch('/__forms.html', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body,
+          });
+          if (!res.ok) throw new Error('Request failed');
+          form.reset();
+          msg.textContent = 'Thank you! Your message has been sent.';
+          msg.className = 'text-sm text-paper';
+        } catch {
+          msg.textContent = 'Could not send. Please try again, or use the email address below.';
+          msg.className = 'text-sm text-crimson';
+        } finally {
+          submit.disabled = false;
+          submit.textContent = 'Send message';
+        }
+      });
+    }
+
     const el = document.getElementById('email-link');
     el?.addEventListener('click', (e) => {
       e.preventDefault();
