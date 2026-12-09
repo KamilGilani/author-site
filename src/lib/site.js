@@ -9,7 +9,7 @@ export const site = {
   book: { title: '3075: The Secrets of Midgard', publisher: 'Tridev Publishers', year: 2025 },
   description:
     'Kamil Gilani is a science fiction author and Computer Engineering student, and the author of 3075: The Secrets of Midgard.',
-  photo: '/images/kamil.webp',
+    photoSmall: '/images/kamil-480.webp',
   email: 'kamilgilani55@gmail.com',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/author_kamil/', icon: 'instagram' },

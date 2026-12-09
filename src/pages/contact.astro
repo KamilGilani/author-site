@@ -38,7 +38,7 @@ const [emailUser, emailDomain] = site.email.split('@');
 
     <p class="mt-8 text-ash text-sm reveal">
       Prefer email?
-      <a id="email-link" href="/contact" data-u={emailUser} data-d={emailDomain} class="text-crimson hover:underline">
+      <a id="email-link" href="/contact" data-u={emailUser} data-d={emailDomain} class="text-flare hover:underline">
         Show email address
       </a>
     </p>
@@ -68,7 +68,7 @@ const [emailUser, emailDomain] = site.email.split('@');
           msg.className = 'text-sm text-paper';
         } catch {
           msg.textContent = 'Could not send. Please try again, or use the email address below.';
-          msg.className = 'text-sm text-crimson';
+          msg.className = 'text-sm text-flare';
         } finally {
           submit.disabled = false;
           submit.textContent = 'Send message';

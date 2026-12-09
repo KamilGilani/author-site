@@ -18,8 +18,8 @@ function row({ id, title, meta, editHref, table }) {
         <p class="text-ash text-sm">${meta}</p>
       </div>
       <div class="flex gap-5 text-sm shrink-0">
-        <a href="${editHref}" class="hover:text-crimson">Edit</a>
-        <button data-delete="${table}" data-id="${id}" class="text-ash hover:text-crimson">Delete</button>
+        <a href="${editHref}" class="hover:text-flare">Edit</a>
+        <button data-delete="${table}" data-id="${id}" class="text-ash hover:text-flare">Delete</button>
       </div>
     </li>`;
 }

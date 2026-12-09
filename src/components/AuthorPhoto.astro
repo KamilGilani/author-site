@@ -5,7 +5,17 @@ const { class: className = '' } = Astro.props;
 <div class={`author-photo ${className}`}>
   <div class="ap-inner">
     <div class="ap-media">
-      <img src={site.photo} alt={`Portrait of ${site.name}`} width="819" height="1024" class="ap-img" />
+            <img
+        src={site.photoSmall}
+        srcset={`${site.photoSmall} 480w, ${site.photoSmall} 819w`}
+        sizes="(min-width: 768px) 360px, 170px"
+        alt={`Portrait of ${site.name}`}
+        width="819"
+        height="1024"
+        class="ap-img"
+        fetchpriority="high"
+        decoding="async"
+      />
       <span class="ap-scan" aria-hidden="true"></span>
       <span class="ap-glow" aria-hidden="true"></span>
     </div>

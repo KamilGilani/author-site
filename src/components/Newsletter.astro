@@ -34,7 +34,7 @@
 
     const show = (text: string, ok = false) => {
       msg.textContent = text;
-      msg.className = `text-sm min-h-[1.25rem] ${ok ? 'text-paper' : 'text-crimson'}`;
+      msg.className = `text-sm min-h-[1.25rem] ${ok ? 'text-paper' : 'text-flare'}`;
     };
 
     if (!/^\S+@\S+\.\S+$/.test(email)) return show('Please enter a valid email address.');

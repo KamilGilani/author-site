@@ -9,7 +9,7 @@ const { data: books, error } = await supabase
 ---
 <Layout title="My Books" description="Books by Kamil Gilani, including the science fiction novel 3075: The Secrets of Midgard.">
   <h1 class="font-serif text-4xl sm:text-5xl mb-8 sm:mb-10">My Books</h1>
-  {error && <p class="text-crimson">Could not load books.</p>}
+  {error && <p class="text-flare">Could not load books.</p>}
   {!error && books?.length === 0 && <p class="text-ash">No books yet.</p>}
 
   <div class:list={['grid gap-10 lg:gap-12', (books?.length ?? 0) > 1 ? 'lg:grid-cols-2' : 'max-w-3xl']}>
@@ -28,7 +28,7 @@ const { data: books, error } = await supabase
           <div class="flex flex-wrap gap-3 mt-4">
             {book.buy_links?.map((link: { label: string; url: string }) => (
               <a href={link.url} target="_blank" rel="noopener"
-                 class="border border-crimson text-crimson px-4 py-2.5 text-sm hover:bg-crimson hover:text-paper transition">
+                 class="border border-crimson text-flare px-4 py-2.5 text-sm hover:bg-crimson hover:text-paper transition">
                 {link.label}
               </a>
             ))}
